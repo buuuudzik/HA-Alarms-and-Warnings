@@ -1,0 +1,16 @@
+name: Alarms & Warnings
+url: https://github.com/buuuudzik/HA-Alarms-and-Warnings
+version: "0.1.0"
+slug: alarms_warnings
+description: Zone alarms and recurring Home Assistant warning rules
+arch: [amd64, aarch64]
+init: false
+homeassistant_api: true
+ingress: true
+ingress_port: 8099
+panel_title: Alarms & Warnings
+panel_icon: mdi:shield-alert-outline
+panel_admin: true
+map:
+  - type: homeassistant_config
+    read_only: false

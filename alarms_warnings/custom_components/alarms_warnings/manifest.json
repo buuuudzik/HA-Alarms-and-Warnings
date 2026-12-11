@@ -1,0 +1,11 @@
+{
+  "domain": "alarms_warnings",
+  "name": "Alarms & Warnings dashboard",
+  "version": "0.1.0",
+  "documentation": "https://github.com/buuuudzik/HA-Alarms-and-Warnings#dashboard-cards",
+  "dependencies": [
+    "websocket_api"
+  ],
+  "iot_class": "local_polling",
+  "codeowners": []
+}
