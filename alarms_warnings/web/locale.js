@@ -5,6 +5,7 @@ export function resolveLanguage(value) {
   return keys.includes(language) ? language : 'en'
 }
 const labels = {
+  installHa:['Install in Home Assistant','Zainstaluj w Home Assistancie','In Home Assistant installieren','Instalar en Home Assistant','Installer dans Home Assistant','Installa in Home Assistant','Instalar no Home Assistant'],
   overview:['Overview','Podgląd','Übersicht','Resumen','Vue d’ensemble','Panoramica','Resumo'],
   zones:['Zones & arming','Strefy i uzbrajanie','Zonen und Scharfschaltung','Zonas y armado','Zones et armement','Zone e inserimento','Zonas e ativação'],
   notifications:['Notifications & sound','Powiadomienia i dźwięk','Meldungen und Ton','Avisos y sonido','Notifications et son','Notifiche e suono','Notificações e som'],

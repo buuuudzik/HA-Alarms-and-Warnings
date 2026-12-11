@@ -22,7 +22,10 @@ test('ingress installs versioned card assets and the local bridge exposes only i
   const base='http://127.0.0.1:'+app.address().port
   const post=payload=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
   const status=async path=>(await fetch(base+path)).json()
-  assert.match(await (await fetch(base)).text(),/Alarms &amp; Warnings/)
+  const panel=await (await fetch(base)).text()
+  assert.match(panel,/Alarms &amp; Warnings/)
+  assert.match(panel,/repository_url=https%3A%2F%2Fgithub.com%2Fbuuuudzik%2FHA-Alarms-and-Warnings/)
+  assert.match(panel,/https:\/\/buymeacoffee.com\/buuuudzik/)
   assert.match(await (await fetch(base+'/app.js')).text(),/function restore/)
   assert.equal((await status('/api/widgets')).cardsCurrent,false)
   const setup=await (await fetch(base+'/api/widgets',post({}))).json()

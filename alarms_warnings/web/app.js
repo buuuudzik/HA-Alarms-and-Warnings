@@ -170,6 +170,7 @@ const useEditor = ()=>Object.hasOwn(editors,tab)
 let selectedMode, selectedZones
 function render() {
   document.documentElement.lang=language()
+  $('#install-ha span').textContent=t(language(),'installHa')
   $('#tabs').innerHTML=tabs.map((key,index)=>`<button data-tab="${key}" ${key===tab?'aria-current="page"':''}>
     <span aria-hidden="true">${tabIcons[index]}</span> ${label(key)}</button>`).join('')
   $('#connection').textContent=t(language(),data ? data.connected?'connected':'disconnected' : 'loading')

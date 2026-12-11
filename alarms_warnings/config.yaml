@@ -1,6 +1,6 @@
 name: Alarms & Warnings
 url: https://github.com/buuuudzik/HA-Alarms-and-Warnings
-version: "0.1.0"
+version: "0.1.1"
 slug: alarms_warnings
 description: Zone alarms and recurring Home Assistant warning rules
 arch: [amd64, aarch64]

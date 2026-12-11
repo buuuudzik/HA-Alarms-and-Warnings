@@ -1,10 +1,13 @@
 # Alarms & Warnings
 
+[![Add Alarms & Warnings to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbuuuudzik%2FHA-Alarms-and-Warnings)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/buuuudzik)
+
 Home Assistant app for zone-based intrusion alarms and recurring warning rules. The administration panel runs through Home Assistant Ingress. The system and zone dashboard cards show read-only status.
 
 ## Install
 
-1. Place the `alarms_warnings` directory under the Home Assistant supervisor's local apps folder as `/addons/alarms_warnings`, or add the repository containing `repository.yaml` through the app store after publishing it. Refresh the store, install **Alarms & Warnings**, and start it.
+1. Use **Add to Home Assistant** above, or place the `alarms_warnings` directory under the Home Assistant supervisor's local apps folder as `/addons/alarms_warnings`. Refresh the store, install **Alarms & Warnings**, and start it.
 2. Open the app and add detectors under **Zones & arming**. Set the alarm state if the detector reports a value other than `on`. The app starts disarmed. Use **Overview** to arm all zones, choose zones for this session, or select a saved profile.
 3. Define people and notification groups under **Notifications & sound**. Enter existing Home Assistant actions such as `notify.mobile_app_phone` for push or `notify.smtp` for mail. For `notify.send_message`, select a `notify.*` entity. SMTP addresses are optional when the notifier already has recipients. Select the groups that should receive alarms.
 4. Add a `siren.*`, `switch.*` or `input_boolean.*` output, or select one or more `media_player.*` speakers and supply an audio URL readable by those devices. A one-shot relay turns off after its configured duration. Speakers play once or repeat at the configured interval until acknowledged. **Silence and acknowledge** stops the alarm; a detector that remains active triggers again after it clears and becomes active again.
