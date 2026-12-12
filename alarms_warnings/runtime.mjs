@@ -12,6 +12,7 @@ export function createRuntime({ha,file,now=Date.now,onError=console.error,autoTi
   try {
     Object.assign(data,JSON.parse(readFileSync(file,'utf8')))
     data.config = validateConfig(data.config)
+    for (const entry of data.outputs) if (entry.test) entry.next = now()
   } catch (error) {
     if (error.code !== 'ENOENT') throw error
   }
@@ -265,7 +266,7 @@ export function createRuntime({ha,file,now=Date.now,onError=console.error,autoTi
   return {
     status,
     widgetView:()=>({...status(),widgetsAdminOnly:data.config.widgetsAdminOnly}),
-    panel:()=>({...status(),config:data.config,logs:data.logs,incidents:data.incidents,warningStates:data.config.warnings.map(rule=>({
+    panel:()=>({...status(),outputBusy:data.outputs.length>0,config:data.config,logs:data.logs,incidents:data.incidents,warningStates:data.config.warnings.map(rule=>({
       id:rule.id,state:connected ? states.get(rule.entity)?.state : undefined,since:pending.get(rule.id),triggered:data.triggered.includes(rule.id),
     }))}),
     catalog:()=>({entities:[...states.values()].map(item=>({id:item.entity_id,name:item.attributes?.friendly_name ?? item.entity_id})),
@@ -306,6 +307,27 @@ export function createRuntime({ha,file,now=Date.now,onError=console.error,autoTi
         await evaluateAlarms()
       })
     },
+    testOutput(kind) {
+      return enqueue(async ()=>{
+        if (kind !== 'siren' && kind !== 'speaker') throw new Error('Unknown alarm output type.')
+        if (!connected) throw new Error('Connect to Home Assistant before testing.')
+        if (data.incidents.length || data.outputs.length) throw new Error('An alarm or an output test is already in progress.')
+        const entries = data.config.outputs.filter(output=>output.kind===kind).flatMap(output=>
+          output.targets.map(target=>({kind,target,media:output.media,seconds:5,stop:true,test:true,next:now()})))
+        if (!entries.length) throw new Error('Save at least one output of this type before testing.')
+        // Keep cleanup pending even if a service call fails or the app restarts.
+        data.outputs.push(...entries)
+        save()
+        const failed = await Promise.all(entries.map(async entry=>{
+          const started = await attempt(sound(entry,true))
+          entry.next = started ? now()+5000 : now()
+          return started ? null : entry.target
+        }))
+        await refreshOutputs()
+        save()
+        return failed.filter(Boolean)
+      })
+    },
     acknowledge() {
       return enqueue(async ()=>{
         data.incidents = []
@@ -314,6 +336,18 @@ export function createRuntime({ha,file,now=Date.now,onError=console.error,autoTi
       })
     },
     tick:()=>enqueue(tick),
-    async stop() {stopped = true;clearTimeout(timer);disconnect();await queue;clearTimeout(timer)},
+    async stop() {
+      stopped = true
+      clearTimeout(timer)
+      try {
+        await enqueue(async ()=>{
+          if (!data.outputs.some(entry=>entry.test)) return
+          for (const entry of data.outputs) if (entry.test) entry.next = now()
+          await refreshOutputs()
+        })
+      } finally {
+        disconnect()
+      }
+    },
   }
 }

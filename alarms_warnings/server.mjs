@@ -107,6 +107,11 @@ export function createApp(runtime,{home='/homeassistant',local=false,ingress='17
         await runtime.acknowledge()
         return json(response,200,runtime.panel())
       }
+      if (request.method === 'POST' && path === 'api/output-test') {
+        const {kind} = await body(request)
+        const failed = await runtime.testOutput(kind)
+        return json(response,200,{status:runtime.panel(),failed})
+      }
       if (request.method === 'POST' && path === 'api/widgets' && !local) {
         await installWidgets(home)
         return json(response,200,{...await widgetSetup(home),editable:true})

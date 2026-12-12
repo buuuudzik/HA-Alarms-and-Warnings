@@ -43,6 +43,10 @@ function note(message,error=false) {
 function updateToolbar() {
   const save=$('[data-action="save"]')
   if (save) save.disabled=busy||!dirty
+  for (const test of view.querySelectorAll('[data-output-test]')) {
+    test.disabled=busy || !data.connected || data.active || data.outputBusy ||
+      !data.config.outputs.some(output=>output.kind===test.dataset.outputTest)
+  }
 }
 
 function overview() {
@@ -162,7 +166,17 @@ function settings() {
       <pre>type: custom:alarms-warnings-zone
 zone_id: ${escape(JSON.stringify(zoneId))}</pre>
       <h3>${label('demo')}</h3><div class="grid spaced"><alarms-warnings id="demo-system"></alarms-warnings>
-        <alarms-warnings-zone id="demo-zone"></alarms-warnings-zone></div>`)
+        <alarms-warnings-zone id="demo-zone"></alarms-warnings-zone></div>`) +
+    panel('outputTests',`<p>${label('outputTestHint')}</p><div class="actionbar">
+      ${button('output-test','testSiren','data-output-test="siren"')}
+      ${button('output-test','testSpeaker','data-output-test="speaker"')}
+      </div>`) +
+    `<footer class="support-links">
+      <a class="coffee" href="https://buymeacoffee.com/buuuudzik" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h2a2 2 0 0 1 0 4h-2M3 22h15M8 3v2m5-2v2"/></svg>
+    Buy me a coffee
+  </a>
+    </footer>`
 }
 
 const editors = {zones,notifications,warnings,settings}
@@ -170,7 +184,6 @@ const useEditor = ()=>Object.hasOwn(editors,tab)
 let selectedMode, selectedZones
 function render() {
   document.documentElement.lang=language()
-  $('#install-ha span').textContent=t(language(),'installHa')
   $('#tabs').innerHTML=tabs.map((key,index)=>`<button data-tab="${key}" ${key===tab?'aria-current="page"':''}>
     <span aria-hidden="true">${tabIcons[index]}</span> ${label(key)}</button>`).join('')
   $('#connection').textContent=t(language(),data ? data.connected?'connected':'disconnected' : 'loading')
@@ -205,6 +218,7 @@ async function refresh() {
     if (!draft) draft=structuredClone(data.config)
     $('#connection').textContent=t(language(),data.connected?'connected':'disconnected')
     if (first || (!useEditor() && !view.contains(document.activeElement))) render()
+    else updateToolbar()
   } catch (error) {if (!busy) note(error.message,true)}
 }
 
@@ -258,6 +272,10 @@ async function mutate(path,method,payload,resetDraft=false) {
   try {
     const result=await api(path,method,payload)
     if (path==='widgets') widgetSetup=result
+    else if (path==='output-test') {
+      data=result.status
+      note(result.failed.length ? t(language(),'outputTestFailed')+' '+result.failed.join(', ') : t(language(),'outputTestStarted'),result.failed.length>0)
+    }
     else data=result
     if (resetDraft) {draft=structuredClone(data.config);dirty=false;note(t(language(),'saved'))}
   } catch (error) {note(error.message,true)}
@@ -322,6 +340,9 @@ view.addEventListener('click',async event=>{
   } else if (action==='save') await mutate('config','PUT',prepare(draft),true)
   else if (action==='disarm') {selectedMode=selectedZones=undefined;await mutate('arm','POST',{mode:'off'})}
   else if (action==='acknowledge') await mutate('acknowledge','POST',{})
+  else if (action==='output-test' && confirm(t(language(),'outputTestConfirm'))) {
+    await mutate('output-test','POST',{kind:control.dataset.outputTest})
+  }
   else if (action==='install') await mutate('widgets','POST',{})
   else if (action==='download') {
     const url=URL.createObjectURL(new Blob([JSON.stringify(data.config,null,2)],{type:'application/json'}))

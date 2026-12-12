@@ -13,6 +13,7 @@ test('ingress installs versioned card assets and the local bridge exposes only i
   const runtime={
     panel:()=>({...view,config:{privateSetting:true}}),catalog:()=>({entities:[]}),widgetView:()=>view,
     async arm(mode,zones) {actions.push([mode,zones])},
+    async testOutput(kind) {actions.push(kind);return []},
   }
   const app=createApp(runtime,{home,ingress:'127.0.0.1'})
   app.listen(0,'127.0.0.1')
@@ -24,9 +25,16 @@ test('ingress installs versioned card assets and the local bridge exposes only i
   const status=async path=>(await fetch(base+path)).json()
   const panel=await (await fetch(base)).text()
   assert.match(panel,/Alarms &amp; Warnings/)
-  assert.match(panel,/repository_url=https%3A%2F%2Fgithub.com%2Fbuuuudzik%2FHA-Alarms-and-Warnings/)
-  assert.match(panel,/https:\/\/buymeacoffee.com\/buuuudzik/)
-  assert.match(await (await fetch(base+'/app.js')).text(),/function restore/)
+  const script=await (await fetch(base+'/app.js')).text()
+  assert.doesNotMatch(panel+script,/supervisor_add_addon_repository/)
+  assert.doesNotMatch(panel,/buymeacoffee/)
+  const settings=script.match(/function settings\(\) \{([\s\S]*?)\n\}/)?.[1]
+  assert.match(settings,/<footer class="support-links">[\s\S]*https:\/\/buymeacoffee\.com\/buuuudzik[\s\S]*<\/footer>`$/)
+  assert.match(script,/function restore/)
+  const outputTest=await fetch(base+'/api/output-test',post({kind:'speaker'}))
+  assert.equal(outputTest.status,200)
+  assert.deepEqual(await outputTest.json(),{status:runtime.panel(),failed:[]})
+  assert.equal(actions.pop(),'speaker')
   assert.equal((await status('/api/widgets')).cardsCurrent,false)
   const setup=await (await fetch(base+'/api/widgets',post({}))).json()
   assert.equal(setup.cardsCurrent,true)

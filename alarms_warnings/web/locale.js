@@ -5,12 +5,18 @@ export function resolveLanguage(value) {
   return keys.includes(language) ? language : 'en'
 }
 const labels = {
-  installHa:['Install in Home Assistant','Zainstaluj w Home Assistancie','In Home Assistant installieren','Instalar en Home Assistant','Installer dans Home Assistant','Installa in Home Assistant','Instalar no Home Assistant'],
   overview:['Overview','Podgląd','Übersicht','Resumen','Vue d’ensemble','Panoramica','Resumo'],
   zones:['Zones & arming','Strefy i uzbrajanie','Zonen und Scharfschaltung','Zonas y armado','Zones et armement','Zone e inserimento','Zonas e ativação'],
   notifications:['Notifications & sound','Powiadomienia i dźwięk','Meldungen und Ton','Avisos y sonido','Notifications et son','Notifiche e suono','Notificações e som'],
   warnings:['Warnings','Ostrzeżenia','Warnungen','Advertencias','Avertissements','Avvisi','Avisos'],
   activity:['Activity','Dziennik','Aktivität','Actividad','Journal','Attività','Atividade'],
+  outputTests:['Alarm output tests','Testy wyjść alarmowych','Alarm-Ausgänge testen','Pruebas de salidas de alarma','Tests des sorties d’alarme','Test delle uscite di allarme','Testes das saídas de alarme'],
+  testSiren:['Test siren','Test sygnalizacji alarmu','Sirene testen','Probar sirena','Tester la sirène','Prova sirena','Testar sirene'],
+  testSpeaker:['Test speaker alarm','Test alarmu w głośniku','Alarmsound am Lautsprecher testen','Probar alarma en altavoces','Tester l’alarme sur les enceintes','Prova allarme sugli altoparlanti','Testar alarme nos altifalantes'],
+  outputTestHint:['Tests use the saved outputs for about 5 seconds without triggering an alarm or sending notifications.','Test uruchamia zapisane wyjścia na około 5 sekund, bez wywoływania alarmu i wysyłania powiadomień.','Der Test aktiviert die gespeicherten Ausgänge etwa 5 Sekunden lang, ohne Alarm oder Benachrichtigungen.','La prueba activa las salidas guardadas durante unos 5 segundos sin disparar una alarma ni enviar avisos.','Le test active les sorties enregistrées pendant environ 5 secondes sans déclencher d’alarme ni envoyer de notification.','Il test attiva le uscite salvate per circa 5 secondi senza attivare un allarme o inviare notifiche.','O teste ativa as saídas guardadas durante cerca de 5 segundos sem disparar um alarme nem enviar notificações.'],
+  outputTestConfirm:['Start a loud test on the configured devices?','Uruchomić głośny test na skonfigurowanych urządzeniach?','Lauten Test auf den konfigurierten Geräten starten?','¿Iniciar una prueba sonora en los dispositivos configurados?','Lancer un test sonore sur les appareils configurés ?','Avviare una prova sonora sui dispositivi configurati?','Iniciar um teste sonoro nos dispositivos configurados?'],
+  outputTestStarted:['Test started.','Test uruchomiony.','Test gestartet.','Prueba iniciada.','Test démarré.','Test avviato.','Teste iniciado.'],
+  outputTestFailed:['Could not start the test on:','Nie udało się uruchomić testu na:','Test konnte nicht gestartet werden auf:','No se pudo iniciar la prueba en:','Impossible de lancer le test sur :','Impossibile avviare il test su:','Não foi possível iniciar o teste em:'],
   settings:['Settings','Ustawienia','Einstellungen','Ajustes','Paramètres','Impostazioni','Definições'],
   connected:['Connected','Połączono','Verbunden','Conectado','Connecté','Connesso','Ligado'],
   disconnected:['Disconnected','Rozłączono','Getrennt','Desconectado','Déconnecté','Disconnesso','Desligado'],

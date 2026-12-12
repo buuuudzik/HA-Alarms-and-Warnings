@@ -151,3 +151,49 @@ test('rejects unknown groups, duplicate outputs and unsupported water targets',(
   assert.throws(()=>validateConfig({...config,outputs:[...config.outputs,{...config.outputs[0],id:'duplicate'}]}))
   assert.throws(()=>validateConfig({...config,warnings:[{...config.warnings[0],actions:[{kind:'water',targets:['lock.front']}]}]}))
 })
+
+test('tests each saved output type and stops it without reporting an alarm',async t=>{
+  const f=fixture(t)
+  const {runtime}=f
+  await runtime.configure(config)
+  await assert.rejects(runtime.testOutput('siren'),/Connect/)
+  f.snapshot()
+  await runtime.tick()
+
+  assert.deepEqual(await runtime.testOutput('siren'),[])
+  assert.deepEqual(f.calls.map(call=>call.service),['turn_on'])
+  await assert.rejects(runtime.testOutput('speaker'),/already in progress/)
+  f.advance(5)
+  await runtime.tick()
+  assert.deepEqual(f.calls.map(call=>call.service),['turn_on','turn_off'])
+
+  f.calls.length=0
+  assert.deepEqual(await runtime.testOutput('speaker'),[])
+  assert.deepEqual(f.calls.map(call=>call.service),['play_media','play_media'])
+  assert.equal(f.calls[0].service_data.media_content_id,'/local/alarm.mp3')
+  f.advance(5)
+  await runtime.tick()
+  assert.deepEqual(f.calls.map(call=>call.service),['play_media','play_media','media_stop','media_stop'])
+  assert.equal(runtime.panel().active,false)
+  assert.equal(runtime.panel().mode,'off')
+})
+
+test('a real alarm takes over an output already running a test',async t=>{
+  const f=fixture(t)
+  const {runtime}=f
+  await runtime.configure(config)
+  f.snapshot()
+  await runtime.tick()
+  await runtime.testOutput('siren')
+  f.advance(4)
+  f.event('binary_sensor.leak','on')
+  await runtime.tick()
+  await assert.rejects(runtime.testOutput('speaker'),/already in progress/)
+  f.advance(1)
+  await runtime.tick()
+  assert.equal(f.calls.filter(call=>call.service==='turn_off').length,0)
+  assert.equal(runtime.panel().active,true)
+  f.advance(1)
+  await runtime.tick()
+  assert.equal(f.calls.filter(call=>call.service==='turn_off').length,1)
+})
